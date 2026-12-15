@@ -1,46 +1,42 @@
 # AEGIS-NN
-**Adaptive Edge Intelligence for Robust Multi-Sensor Time-Series Anomaly Detection**
+**Adaptive Edge Intelligence for Robust Wireless Communication**
 
-AEGIS-NN is a research project investigating reliable neural anomaly detection for multivariate sensor time series under realistic distribution shifts, missing observations, noise, and constrained inference budgets.
+AEGIS-NN is a research project on neural modulation recognition under realistic wireless-channel impairments, with emphasis on robustness and efficient inference. The initial study will investigate whether compact neural models can classify digital modulation schemes reliably across signal-to-noise ratios and channel conditions not seen during training.
 
-> Research status: **problem formulation and reproducibility scaffold**. No novelty, benchmark result, or publication claim is made yet.
+> Research status: **research scaffold only**. No model has been trained, no benchmark result or novelty claim is made, and no deployment is claimed.
 
 ## Research question
-Can a compact temporal model maintain useful anomaly-detection performance when sensor streams are degraded or shifted, while remaining efficient enough for edge deployment?
+How well do neural modulation classifiers generalize across SNR levels and channel conditions, and what accuracy–robustness–latency trade-off can a compact model achieve?
 
-The research will compare classical and neural baselines under controlled, reproducible corruption protocols. A proposed contribution will be retained only if literature review and experiments establish that it is genuinely distinct and useful.
-
-## Initial hypotheses (to be tested, not assumed)
-1. Explicitly measuring robustness across corruption severity reveals failure modes hidden by clean-test metrics.
-2. Temporal models may improve detection over non-temporal baselines on selected sequence anomalies, but gains may depend on dataset and operating point.
-3. Model size and latency create measurable trade-offs with recall and false-alarm rate.
+## Initial hypotheses (to be tested)
+1. Random train/test splits across correlated synthetic signal examples can overstate generalization; channel/SNR-aware splits provide a more meaningful test.
+2. CNN-based classifiers provide a strong, efficient baseline, while recurrent or attention-based models may help only where temporal structure justifies their additional cost.
+3. Robustness measured across held-out channel conditions may differ materially from accuracy measured on familiar channel settings.
 
 ## Planned baselines
-- Statistical / persistence baselines
-- Isolation Forest or another suitable classical baseline
-- 1D-CNN
-- GRU or LSTM
-- Lightweight Transformer only if justified by dataset size and compute
+- Classical signal-processing features with a conventional classifier.
+- A compact 1D-CNN operating on I/Q samples.
+- A residual CNN baseline if justified.
+- GRU/LSTM or lightweight attention model only if it addresses a measured failure mode.
 
-No architecture is presumed superior. Model selection follows validation-only tuning.
+No architecture is presumed superior. Model selection and threshold/hyperparameter tuning must use training/validation data only.
 
 ## Evaluation protocol
-- Dataset-level train/validation/test separation; avoid leakage across overlapping windows.
-- Report precision, recall, F1, PR-AUC where appropriate, false alarms per unit time, and event-level detection delay.
-- Report clean and corrupted test performance by corruption type and severity.
-- Report parameter count, checkpoint size, and measured inference latency with hardware/software details.
-- Include multiple random seeds, confidence intervals where feasible, ablations, and failure analysis.
-- Preserve test sets until model and thresholds are fixed.
+- Use a documented public modulation dataset and verify its license, label mapping, sample format and provenance before use.
+- Keep independent source recordings or channel configurations separated between training, validation and test where dataset structure permits.
+- Report accuracy, macro-F1, per-class precision/recall, confusion matrices and calibration where appropriate.
+- Stratify results by SNR and evaluate channel conditions held out from training.
+- Report parameter count, checkpoint size, measured inference latency and hardware/software details.
+- Use multiple seeds where feasible; include ablations and failure analysis.
+- Never claim real-world RF robustness from synthetic-only evaluation.
 
 ## Repository structure
 ```
 configs/       experiment configuration
-data/          dataset manifests and local-data instructions (no datasets committed)
+data/          dataset manifests and local-data instructions
 docs/          literature review, protocol, research log
-notebooks/     exploratory analysis only
 src/aegis_nn/  reusable package
 tests/         unit and integration tests
-scripts/       reproducible experiment entry points
 ```
 
 ## Development environment
@@ -55,17 +51,10 @@ pip install -e ".[dev]"
 pytest
 ```
 
-PyTorch installation may need a platform-specific command; use the official PyTorch selector for the local CPU/CUDA environment.
+Choose the PyTorch installation command for your local CPU/CUDA environment from the official PyTorch selector.
 
 ## Research integrity
-- Use only datasets whose terms permit research use; document versions, licenses, and provenance.
-- Never fabricate results or tune on the test set.
-- Synthetic data is for pipeline validation, not evidence of real-world generalization.
-- Record negative results and failed hypotheses.
-- Cite primary papers and dataset documentation.
-- Do not describe the work as novel or publication-ready until the evidence supports it.
-
-## Current milestone
-**M0 — Research foundation:** define the scope, shortlist datasets, complete a focused literature matrix, and lock an evaluation protocol before training models.
-
-See [Research Protocol](docs/RESEARCH_PROTOCOL.md) and [Literature Review](docs/LITERATURE_REVIEW.md).
+- Cite original papers and dataset documentation.
+- Record dataset versions, licenses, preprocessing and split IDs.
+- Do not fabricate results, tune on the test set or present synthetic channel simulation as field validation.
+- Keep the research question and contribution provisional until the literature review and experiments justify them.
