@@ -1,0 +1,35 @@
+project:
+  name: aegis-nn
+  seed: 42
+  device: auto
+
+data:
+  dataset_id: null  # Set only after dataset audit.
+  window_length: 128
+  stride: 32
+  normalization: train_only
+
+evaluation:
+  split_strategy: group_or_chronological
+  corruption_types:
+    - missingness
+    - additive_noise
+    - drift
+    - channel_dropout
+  severity_levels: [0.1, 0.2, 0.4]
+  metrics:
+    - precision
+    - recall
+    - f1
+    - pr_auc
+    - false_alarms_per_hour
+    - event_detection_delay
+    - inference_latency_ms
+
+training:
+  batch_size: 64
+  epochs: 50
+  learning_rate: 0.001
+  early_stopping_patience: 8
+
+# This is a starting configuration, not a validated experimental setting.
