@@ -1,24 +1,24 @@
 # Literature Review Matrix
 
-This file is a working evidence table, not a claim that the review is complete. Read and cite the original papers; do not rely on abstracts alone for methodological claims.
+This is a review plan, not a completed literature review. Read and cite original papers and dataset documentation before making methodological or novelty claims.
 
-| Area | Starting reference / resource | What to extract | Status |
+| Area | Starting point | Questions to answer | Status |
 |---|---|---|---|
-| Deep time-series anomaly detection | Anomaly Transformer (ICLR 2022), Xu et al. | Assumptions, association discrepancy, benchmark protocol, limitations | To read |
-| Multivariate anomaly detection | TranAD (VLDB 2022), Tuli et al. | Architecture, training objective, reported datasets and metrics | To read |
-| Time-series representation learning | Recent survey and benchmark papers (2022–2026) | Taxonomy, evaluation pitfalls, leakage and reproducibility concerns | Search required |
-| Classical baselines | Isolation Forest (Liu et al., 2008) | Baseline implementation and contamination/threshold assumptions | To read |
-| Robustness / distribution shift | Recent time-series robustness literature | Shift definitions, corruption realism, evaluation design | Search required |
-| Dataset documentation | Official dataset papers and repositories | Provenance, labels, licenses, split integrity | Pending dataset choice |
+| Automatic modulation classification | Foundational likelihood-based and feature-based AMC papers | Which assumptions, synchronisation requirements and channel models apply? | To review |
+| Deep-learning AMC | CNN-based I/Q classification papers, including work using RadioML datasets | How are samples generated, split and evaluated by SNR? | To review |
+| Robustness and domain generalization | Wireless channel/domain-shift and out-of-distribution evaluation literature | Are test channel conditions independent of training? | Search required |
+| Efficient inference | Compact CNN, quantization and edge-inference studies | What hardware and latency methodology is reported? | Search required |
+| Dataset validity | Original RadioML dataset papers and other official modulation dataset sources | Label quality, synthetic-vs-recorded provenance, licensing and known artifacts | Pending audit |
 
 ## Review questions
-1. What exact problem setting does each paper solve?
-2. Are labels point-wise, window-wise, or event-wise?
-3. How are thresholds selected and are they tuned on test labels?
-4. Are train/test windows independent?
-5. Which baselines are reproduced and with what tuning budget?
-6. What failure modes and limitations do the authors report?
-7. What remains untested that this project can measure rigorously?
+1. What modulation classes and signal assumptions are covered?
+2. Are the examples synthetic, captured, or mixed?
+3. How are train/test partitions constructed? Can near-duplicate or correlated samples leak across splits?
+4. Are metrics stratified by SNR and channel conditions?
+5. Which classical and neural baselines are fairly compared?
+6. Are synchronization, frequency offset, timing error and channel assumptions stated?
+7. What are the reported failure modes and limitations?
+8. Is there a defensible gap beyond rerunning a known CNN on a familiar dataset?
 
-## Candidate dataset audit
-Do not commit to a dataset based only on popularity. Evaluate label quality, licensing, multivariate structure, temporal continuity, independent grouping units, reproducibility, and whether its task matches the research question. Candidate datasets and citations will be added after source verification.
+## Dataset decision
+Do not select a dataset until its original paper, official repository, license, label semantics and sample-generation process have been checked. RadioML may be a candidate, but its suitability and limitations must be established from primary sources before it becomes the benchmark.
