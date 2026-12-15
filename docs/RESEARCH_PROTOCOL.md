@@ -1,59 +1,42 @@
 # Research Protocol — AEGIS-NN
 
-**Status:** draft protocol; revise after literature review and dataset audit.
+**Status:** initial protocol; finalize after literature and dataset audit.
 
 ## 1. Scope
-Study multivariate time-series anomaly detection under sensor degradation and distribution shift, with model efficiency as a secondary axis. The initial work is dataset-agnostic; no operational sensor deployment is claimed.
+Neural classification of digital modulation formats from complex baseband I/Q samples, evaluated under varying SNR and channel conditions. Initial work is offline and dataset-based. No RF transmission, interception, or operational radio deployment is in scope.
 
 ## 2. Research questions
-- RQ1: How much do common temporal neural baselines degrade under missingness, additive noise, drift, and channel-specific corruption?
-- RQ2: Do any candidate methods improve the robustness/efficiency trade-off over transparent classical baselines?
-- RQ3: Which corruption types and temporal patterns cause systematic false negatives or false alarms?
+- RQ1: How does modulation-classification performance vary across SNR levels?
+- RQ2: How well do models generalize to channel conditions excluded from training?
+- RQ3: What accuracy/robustness gains, if any, justify the latency and model-size cost of more complex architectures?
 
-## 3. Dataset admission criteria
-A dataset is admitted only after recording:
-- primary source, version, citation, license/terms, and download date;
-- sampling rate, channel definitions, units, label semantics, and known collection limitations;
-- subject/device/session identifiers and any grouping needed to prevent leakage;
-- missing-value conventions and preprocessing decisions.
-
-Prefer at least two datasets from distinct collection settings before making broad generalization claims. Do not combine datasets until label and channel semantics are understood.
+## 3. Dataset admission
+Before use, record the official source, paper citation, version, license/terms, download date, checksum, modulation labels, sample representation, sampling assumptions, SNR metadata and known collection limitations. Do not assume a dataset is suitable merely because it is popular. Keep a dataset manifest in `data/`.
 
 ## 4. Split policy
-Use official splits when they are defensible. Otherwise split by the highest independent grouping unit available (e.g., machine, subject, session, or chronological block). Never randomly split overlapping windows from the same sequence across train and test. Fit normalization and imputation parameters on training data only.
+Prefer splits by independent capture, recording, source or channel configuration where identifiers exist. Avoid placing highly correlated segments from the same source recording in both train and test. If the dataset lacks suitable grouping metadata, document that limitation and avoid broad generalization claims. Fit normalization and preprocessing parameters on training data only.
 
-## 5. Windowing and labels
-Document window length, stride, label aggregation, and treatment of anomalies crossing window boundaries. Report both point/window metrics and event-level metrics where labels support them. Do not silently convert uncertain labels into ground truth.
+## 5. Input representation
+Document whether samples are complex-valued or represented as two real I/Q channels, the number of samples per example, scaling, filtering and any synchronization assumptions. Keep preprocessing identical across baselines unless a method intrinsically requires a documented transform.
 
-## 6. Corruption protocol
-Apply corruptions to held-out evaluation data only, with deterministic seeds and recorded severity:
-- missing observations / contiguous gaps;
-- additive measurement noise;
-- gradual sensor bias or drift;
-- channel dropout;
-- bounded scale changes.
-
-Keep clean test performance as a separate reference. Synthetic corruption tests robustness to specified transformations only; it does not establish resistance to every real-world fault.
+## 6. Channel/SNR evaluation
+Report clean dataset performance and stratified performance by provided SNR. Where simulation is used, document the channel model and parameter ranges. Treat simulated impairments as controlled stress tests, not proof of performance on real wireless links. Include at least one evaluation condition not used for model selection.
 
 ## 7. Baselines
-Start with persistence/statistical thresholds and Isolation Forest. Neural baselines: 1D-CNN and GRU/LSTM. Add a compact Transformer only if sequence length and sample size justify its compute cost. Tune all methods using validation data under a documented search budget.
+- Conventional classifier on explicitly documented signal features.
+- Compact 1D-CNN on I/Q samples.
+- Optional residual CNN.
+- GRU/LSTM or lightweight attention only when justified by a specific hypothesis and compute budget.
 
 ## 8. Metrics
-Report precision, recall, F1, PR-AUC (when score outputs permit), false alarms per hour or equivalent exposure-normalized rate, event detection delay, parameter count, checkpoint size, and inference latency. State the threshold-selection rule and positive-class prevalence. Accuracy alone is insufficient for imbalanced anomaly data.
+Report overall accuracy, macro-F1, per-class precision/recall, confusion matrix, and per-SNR/per-channel breakdowns. Also report parameter count, checkpoint size, batch-one inference latency and throughput, with hardware and software versions. Include confidence intervals or repeated-seed variation where feasible.
 
-## 9. Statistical practice
-Use multiple seeds. Report mean and dispersion; use confidence intervals or paired tests when sample structure supports them. Avoid treating correlated windows as independent samples. Include per-dataset and per-corruption results, not only a pooled headline number.
+## 9. Experimental controls
+- Fix and record random seeds.
+- Tune hyperparameters only on validation data.
+- Keep the final test split untouched until model selection is complete.
+- Use identical data splits and comparable tuning budgets for baselines.
+- Save configs, logs, checkpoints and evaluation outputs with run identifiers.
 
-## 10. Ablations and failure analysis
-Ablate the proposed mechanism, temporal context, corruption augmentation, and any uncertainty component separately. Inspect false positives/negatives and performance by channel or event type where possible. Record negative results.
-
-## 11. Reproducibility checklist
-- pinned environment and configuration;
-- immutable dataset version / manifest;
-- fixed seeds and deterministic settings where feasible;
-- split IDs and preprocessing parameters;
-- exact command, hardware, runtime, and checkpoint hash;
-- complete metrics and plots generated from saved predictions.
-
-## 12. Publication gate
-A manuscript may be drafted as a research paper only after the related-work review identifies a defensible gap, baselines are faithfully implemented, experiments are complete, and limitations are explicit. Publication venue selection follows evidence and scope—not the other way around.
+## 10. Publication gate
+A paper claim requires a verified literature gap, reproducible experiments, fair baselines, appropriate statistical reporting, ablations and limitations. A small accuracy increase on one random split is not sufficient evidence of novelty.
